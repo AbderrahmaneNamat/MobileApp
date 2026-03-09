@@ -7,12 +7,14 @@ import {
   TextInput,
   Button
 } from 'react-native';
+import SwitchWeeks from './components/SwitchWeeks';
 
 export default function App() {
   const [selectedSlot, setSelectedSlot] = useState(null);
   const [inputValue, setInputValue] = useState('');
   const [events, setEvents] = useState({});
   const [weekStartDate, setWeekStartDate] = useState(new Date());
+  console.log('Events state:', events);
 
   const getWeekDays = (startDate) => {
     const start = startDate.getDate() - startDate.getDay();
@@ -54,11 +56,13 @@ export default function App() {
 
     setEvents(prev => {
       const dayEvents = prev[selectedSlot.date] || {};
+      const existingEvent = dayEvents[selectedSlot.time] || [];
+
       return {
         ...prev,
         [selectedSlot.date]: {
           ...dayEvents,
-          [selectedSlot.time]: inputValue
+          [selectedSlot.time]: [...existingEvent, inputValue]
         }
       };
     });
@@ -68,6 +72,9 @@ export default function App() {
   };
 
   return (
+  <View>
+
+      <SwitchWeeks weekDays={weekDays} weeksStartDay={weekStartDate} setWeeksStartDay={setWeekStartDate} />
     <View style={{ flex: 1, padding: 10 ,position:'relative'}}>
 
       {/* Horizontal Scroll for entire grid */}
@@ -79,13 +86,13 @@ export default function App() {
             <View style={{ width: 80 }} />
             {timeSlots.map((time, index) => (
               <View
-                key={index}
-                style={{
-                  width: 80,
-                  borderWidth: 0.5,
-                  borderColor: '#dddddd',
-                  padding: 5
-                }}
+              key={index}
+              style={{
+                width: 80,
+                borderWidth: 0.5,
+                borderColor: '#dddddd',
+                padding: 5
+              }}
               >
                 <Text style={{ fontSize: 10, textAlign: 'center' }}>
                   {time}
@@ -107,7 +114,7 @@ export default function App() {
                   justifyContent: 'center',
                   alignItems: 'center'
                 }}
-              >
+                >
                 <Text style={{ fontWeight: 'bold', fontSize: 12 }}>
                   {day.weekday}
                 </Text>
@@ -117,26 +124,55 @@ export default function App() {
               {/* Time slots */}
               {timeSlots.map((time, timeIndex) => (
                 <TouchableOpacity
-                  key={timeIndex}
-                  style={{
-                    width: 80,
-                    height: 60,
-                    borderWidth: 0.5,
-                    borderColor: '#ccc',
-                    justifyContent: 'center',
-                    alignItems: 'center',
-                    backgroundColor:
-                      events[day.date]?.[time]
-                        ? '#4caf50'
-                        : '#fff'
-                  }}
-                  onPress={() =>
-                    setSelectedSlot({ date: day.date, time })
-                  }
+                key={timeIndex}
+                style={{
+                  width: 80,
+                  height: 60,
+                  borderWidth: 0.5,
+                  borderColor: '#ccc',
+                  justifyContent: 'center',
+                  alignItems: 'center',
+                  backgroundColor:
+                  events[day.date]?.[time]
+                  ? '#4caf50'
+                  : '#fff'
+                }}
+                onPress={() =>
+                  setSelectedSlot({ date: day.date, time })
+                }
                 >
-                  <Text style={{ fontSize: 10 }}>
-                    {events[day.date]?.[time] || ''}
-                  </Text>
+                  <ScrollView
+                    style={{
+                      padding: 2,
+                      width: '100%',
+                      height: '100%',
+                      flexDirection: 'column',
+                    }}
+                    >
+                    {events[day.date]?.[time]?.map((event, idx) => (
+                      <View
+                      key={idx}
+                      style={{
+                        width: '100%',   // take full row
+                        marginVertical: 1,
+                        backgroundColor: '#4c9daf',
+                        borderRadius: 5,
+                        alignItems: 'center'
+                      }}
+                      >
+                        <Text
+                          style={{
+                            fontSize: 10,
+                            color: '#fff',
+                            paddingHorizontal: 2
+                          }}
+                          
+                          >
+                          {event}
+                        </Text>
+                      </View>
+                    ))}
+                  </ScrollView>
                 </TouchableOpacity>
               ))}
             </View>
@@ -167,12 +203,13 @@ export default function App() {
                 padding: 10,
                 marginVertical: 5
               }}
-            />
+              />
 
             <Button title="Add Event" onPress={addEventToSlot} />
           </View>
         </View>
       )}
     </View>
+  </View>
   );
 }
